@@ -49,4 +49,8 @@ These entries describe activities performed during the assessment. Verification 
 
 ## Reflection
 
-Write this paragraph in your own words: what CodeZero accelerated, what you chose not to adopt, and which parts of the application you can explain without assistance.
+CodeZero helped me understand the existing project structure, review backend and frontend code, and identify potential bugs. It accelerated debugging and helped me implement improvements such as backend request validation, frontend form validation and loading error handling.
+
+I reviewed the proposed changes before accepting them and independently tested the application using backend tests, frontend linting, production builds and browser Network tools. I avoided adding unnecessary features such as authentication because this assessment project is designed for a single user.
+
+Through this project, I gained practical experience with React, Node.js, Express, MongoDB, REST APIs, Git and GitHub.
