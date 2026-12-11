@@ -2,15 +2,28 @@ import mongoose from 'mongoose';
 import Job from '../models/Job.js';
 import { validateJobPayload } from '../utils/validateJobPayload.js';
 
+const ALLOWED_STATUSES = ['Applied', 'Interview', 'Selected', 'Rejected'];
+
 export async function getJobs(req, res) {
   const { status, search } = req.query;
   const filter = {};
+
+  if (status !== undefined && (
+    typeof status !== 'string' ||
+    (status !== 'All' && !ALLOWED_STATUSES.includes(status))
+  )) {
+    return res.status(400).json({ success: false, message: 'Status must be All or one of: Applied, Interview, Selected, Rejected.' });
+  }
+
+  if (search !== undefined && typeof search !== 'string') {
+    return res.status(400).json({ success: false, message: 'Search must be a string.' });
+  }
 
   if (status && status !== 'All') {
     filter.status = status;
   }
 
-  if (search?.trim()) {
+  if (search && search.trim()) {
     const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     filter.$or = [
       { company: { $regex: escapedSearch, $options: 'i' } },

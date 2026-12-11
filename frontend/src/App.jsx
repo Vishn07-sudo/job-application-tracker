@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { jobsApi } from './api.js';
 import './App.css';
 
@@ -60,10 +60,22 @@ function JobForm({ job, onClose, onSave }) {
 
   async function submit(event) {
     event.preventDefault();
+    const company = form.company.trim();
+    const role = form.role.trim();
+
+    if (!company) {
+      setFormError('Company name is required.');
+      return;
+    }
+    if (!role) {
+      setFormError('Job role is required.');
+      return;
+    }
+
     setFormError('');
     setSaving(true);
     try {
-      await onSave({ ...form, appliedDate: form.appliedDate });
+      await onSave({ ...form, company, role });
     } catch (error) {
       setFormError(error.message);
     } finally {
@@ -89,11 +101,11 @@ function JobForm({ job, onClose, onSave }) {
           <div className="form-grid">
             <label className="field">
               <span>Company <b>*</b></span>
-              <input name="company" value={form.company} onChange={updateField} placeholder="e.g. Frigga Cloud" maxLength="100" required autoFocus />
+              <input name="company" value={form.company} onChange={updateField} placeholder="e.g. Frigga Cloud" maxLength="100" autoFocus />
             </label>
             <label className="field">
               <span>Job role <b>*</b></span>
-              <input name="role" value={form.role} onChange={updateField} placeholder="e.g. Software Developer Intern" maxLength="100" required />
+              <input name="role" value={form.role} onChange={updateField} placeholder="e.g. Software Developer Intern" maxLength="100" />
             </label>
             <label className="field">
               <span>Location</span>
@@ -157,6 +169,7 @@ function JobRow({ job, onEdit, onDelete }) {
 export default function App() {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [pageError, setPageError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -164,20 +177,37 @@ export default function App() {
   const [editingJob, setEditingJob] = useState(null);
   const [toast, setToast] = useState('');
 
-  async function loadJobs() {
-    setPageError('');
+  const loadJobs = useCallback(async () => {
     try {
       const data = await jobsApi.getAll();
       setJobs(data);
+      setHasLoaded(true);
     } catch (error) {
       setPageError(error.message);
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadJobs();
+    let active = true;
+
+    jobsApi.getAll()
+      .then((data) => {
+        if (!active) return;
+        setJobs(data);
+        setHasLoaded(true);
+      })
+      .catch((error) => {
+        if (active) setPageError(error.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -214,6 +244,7 @@ export default function App() {
   }
 
   async function saveJob(payload) {
+    setPageError('');
     if (editingJob) {
       await jobsApi.update(editingJob._id, payload);
       setToast('Application updated successfully.');
@@ -230,6 +261,7 @@ export default function App() {
     const confirmed = window.confirm(`Delete the ${job.role} application at ${job.company}? This cannot be undone.`);
     if (!confirmed) return;
 
+    setPageError('');
     try {
       await jobsApi.remove(job._id);
       setToast('Application deleted.');
@@ -237,6 +269,12 @@ export default function App() {
     } catch (error) {
       setPageError(error.message);
     }
+  }
+
+  async function retryLoadJobs() {
+    setPageError('');
+    setLoading(true);
+    await loadJobs();
   }
 
   return (
@@ -296,12 +334,17 @@ export default function App() {
           {pageError && (
             <div className="error-banner" role="alert">
               <span>{pageError}</span>
-              <button type="button" onClick={loadJobs}>Retry</button>
+              <button type="button" onClick={retryLoadJobs}>Retry</button>
             </div>
           )}
 
           {loading ? (
             <div className="loading-state"><span className="spinner"></span><p>Loading your applications...</p></div>
+          ) : !hasLoaded ? (
+            <div className="empty-state">
+              <h3>Could not load applications</h3>
+              <p>Check your connection and try again.</p>
+            </div>
           ) : visibleJobs.length === 0 ? (
             <div className="empty-state">
               <div className="empty-icon">▤</div>
@@ -326,8 +369,8 @@ export default function App() {
             </div>
           )}
           <div className="panel-footer">
-            <span>Showing <strong>{visibleJobs.length}</strong> of <strong>{jobs.length}</strong> applications</span>
-            <span className="sync-label"><span></span> Synced with your database</span>
+            <span>{hasLoaded ? <>Showing <strong>{visibleJobs.length}</strong> of <strong>{jobs.length}</strong> applications</> : 'Application list unavailable'}</span>
+            <span className="sync-label"><span></span> {hasLoaded ? 'Synced with your database' : 'Not synced'}</span>
           </div>
         </section>
 

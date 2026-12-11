@@ -11,7 +11,10 @@ export function errorHandler(error, req, res, next) {
   let statusCode = error.statusCode || 500;
   let message = error.message || 'An unexpected server error occurred.';
 
-  if (error instanceof ValidationError) {
+  if (error.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Invalid JSON request body.';
+  } else if (error instanceof ValidationError) {
     statusCode = 400;
   } else if (error.name === 'ValidationError') {
     statusCode = 400;
