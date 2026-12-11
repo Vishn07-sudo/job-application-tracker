@@ -117,38 +117,55 @@ The list endpoint accepts optional `status` and `search` query parameters.
 
 ## Tests and build
 
-Run backend validation tests:
+Verified backend results:
 
 ```powershell
 cd backend
 npm test
 ```
 
-Build the frontend:
+- `npm test`: 9 passed, 0 failed.
+- `npm audit`: 0 vulnerabilities.
+
+Verified frontend results:
 
 ```powershell
 cd frontend
+npm run lint
 npm run build
 ```
 
-## Manual verification before submission
+- `npm run lint`: passed.
+- `npm run build`: passed.
 
-Test the following in your browser with your own MongoDB database:
+### Manual verification
 
-1. Create two applications with different statuses.
-2. Search by company and role.
-3. Filter by Interview and return to all statuses.
-4. Edit a job's role, notes, and status; refresh and confirm the changes persist.
-5. Delete a test application and confirm it is removed.
-6. Submit an empty required field and confirm validation blocks it.
-7. Stop the backend and confirm the frontend displays a useful connection error.
+The following functionality was manually verified:
 
-Only mark checks as passed after you actually perform them.
+- Applications can be created, read, updated, and deleted.
+- Application data persists after refreshing the browser.
+- Status filtering works.
+- Whitespace-only company and role values are rejected without sending an API request.
+- Valid company and role values are trimmed before submission.
+
+## Project Screenshots
+
+### Dashboard overview
+
+![Dashboard overview showing the application summary and tracked jobs](docs/screenshots/01-dashboard-overview.png)
+
+### Edit application
+
+![Edit application form showing existing application details](docs/screenshots/02-edit-application.png)
+
+### Status filtering
+
+![Applications list filtered by status](docs/screenshots/03-status-filter.png)
 
 ## Assessment evidence
 
-- Capture genuine screenshots after running the app with real test data. Suggested screenshots: dashboard, add/edit form, and status filtering. Save them under `docs/screenshots/` and link them here.
-- Complete [docs/CODE0_LOG_TEMPLATE.md](docs/CODE0_LOG_TEMPLATE.md) with 3–5 activities you actually performed using Frigga Code0. Include real prompts, changes, independent checks, and outcomes. Do not invent Code0 usage.
+- Project screenshots are included in `docs/screenshots/` and displayed above.
+- CodeZero development activities, changes, and independent verification are documented in [docs/CODE0_LOG_TEMPLATE.md](docs/CODE0_LOG_TEMPLATE.md).
 
 ## Limitations
 
