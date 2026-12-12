@@ -23,6 +23,27 @@ Trackr is a MERN-stack application for recording job applications and following 
 | API | REST / JSON |
 | Tests | Node.js built-in test runner |
 
+## APPLICATION ARCHITECTURE
+
+```mermaid
+flowchart LR
+    UI[React + Vite UI] --> API[frontend/src/api.js]
+    API --> REQUEST[HTTP/JSON REST requests]
+    REQUEST --> MW[Express middleware]
+    MW --> ROUTES[Job routes and controllers]
+    ROUTES --> VALIDATE[validateJobPayload]
+    VALIDATE --> MODEL[Mongoose Job model]
+    MODEL --> DB[(MongoDB)]
+    DB --> MODEL
+    MODEL --> ROUTES
+    ROUTES --> RESPONSE[HTTP response]
+    RESPONSE --> API
+    API --> STATE[React state]
+    STATE --> UI
+```
+
+In the current React UI, search and status filtering are performed locally on the loaded applications. The backend list API also supports optional `search` and `status` query parameters.
+
 ## Project structure
 
 ```text
@@ -166,6 +187,18 @@ The following functionality was manually verified:
 
 - Project screenshots are included in `docs/screenshots/` and displayed above.
 - CodeZero development activities, changes, and independent verification are documented in [docs/CODE0_LOG_TEMPLATE.md](docs/CODE0_LOG_TEMPLATE.md).
+
+## AI DEVELOPMENT EXPERIENCE
+
+The five activities recorded in the [CodeZero activity log](docs/CODE0_LOG_TEMPLATE.md) were:
+
+1. **Project understanding:** CodeZero inspected the project files and traced the React/Vite, Express, Mongoose, and MongoDB architecture and setup.
+2. **Backend review:** CodeZero inspected backend validation, CRUD handling, IDs, errors, and data handling, identifying malformed-JSON and query-validation issues. No runtime or database check was recorded for this review.
+3. **Backend fixes:** CodeZero helped handle malformed JSON and invalid search/status parameters with HTTP 400 responses and added regression tests.
+4. **Frontend integration review:** CodeZero traced API calls and local search/filter behavior, and identified form-validation and initial-load error-display issues. This was source inspection, not a browser or live API check.
+5. **Frontend fixes and checks:** CodeZero helped address loading/lint behavior and form validation, including rejecting blank required fields before an API request and trimming submitted values.
+
+**Verification evidence:** Source inspections and code-flow reviews informed the findings, but were not runtime verification. Automated results recorded in the CodeZero activity log include backend tests (**9 passed, 0 failed**), frontend lint (**passed**), and frontend build (**passed**). Separately, the backend `npm audit` reported **0 vulnerabilities**, as noted in the Tests and build section. The log records manual browser checks that whitespace-only company and role values were rejected without an API request, surrounding spaces were trimmed, and a valid create request returned HTTP 201 with the expected values (`Infosys` and `Java Developer`).
 
 ## Limitations
 
